@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Email Surveillance Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(120deg, #89f7fe 0%, #66a6ff 100%);
+            color: #333;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .main-content {
+            background-color: #fff;
+            width: 95%;
+            max-width: 1600px;
+            border-radius: 12px;
+            padding: 30px 40px 40px 40px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.16);
+            overflow-y: auto;
+            max-height: 95vh;
+            box-sizing: border-box;
+        }
+        .header {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 28px;
+            color: #3b4c60;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+       .overview-box {
+            display: flex;
+            justify-content: space-between;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        .overview-box > div {
+            background-color: #f0f4f8;
+            padding: 25px 20px;
+            border-radius: 10px;
+            flex: 1;
+            box-shadow: inset 0 0 8px #d0d9e6;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+        .overview-box > div:hover {
+            background-color: #e3eaf9;
+        }
+        .overview-box div h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #5c6bc0;
+        }
+        .overview-box div p {
+            font-size: 28px;
+            font-weight: 700;
+            color: #34495e;
+            margin: 0;
+        }
+
+        .category-chart {
+            margin-bottom: 50px;
+        }
+        .category-chart h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #3b4c60;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        .category-chart h2 {
+            font-size: 22px;
+            color: #4a5a7a;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #5c6bc0;
+            padding-bottom: 6px;
+        }
+        ul {
+            list-style-type: disc;
+            padding-left: 20px;
+            max-height: 120px;
+            overflow-y: auto;
+            margin: 0 0 15px 0;
+        }
+        ul li {
+            line-height: 1.4;
+            color: #3a3a3a;
+            margin-bottom: 6px;
+        }
+        p {
+            font-size: 16px;
+            color: #616161;
+            margin-top: 10px;
+        }
+
+        .entry {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            padding: 20px 25px;
+            margin-bottom: 40px;
+            line-height: 1.5;
+        }
+        .category {
+            font-weight: 700;
+            font-size: 18px;
+            color: #263238;
+            margin-bottom: 12px;
+        }
+        .subsection {
+            margin-bottom: 14px;
+        }
+        .subsection strong {
+            color: #3867d6;
+            font-weight: 600;
+        }
+        .subsection pre {
+            background-color: #eef3fb;
+            color: #3a3a3a;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            white-space: pre-wrap;
+            margin: 6px 0 0 0;
+        }
+
+        .subsection ul {
+            padding-left: 18px;
+            margin: 6px 0 0 0;
+            max-height: 110px;
+            overflow-y: auto;
+        }
+        .subsection ul li {
+            margin-bottom: 10px;
+            font-size: 15px;
+            color: #444;
+        }
+
+        .subsection ul li strong {
+            color: #2c3e50;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            font-size: 13px;
+            color: #999999;
+            margin-top: 30px;
+            padding-bottom: 8px;
+            border-top: 1px solid #ddd;
+        }
+
+        /* Scrollbar for overflow areas */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #5c6bc0;
+            border-radius: 6px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3e4e72;
+        }
+
+
+        /* New: smaller font for violation counts in the left overview box */
+        .overview-small {
+            font-size: 8px;
+            color: #555;
+            display: block;
+            margin-top: 6px;
+        }
+        /* Optional: ensure subsections scroll nicely if needed */
+        .overview-box > div { position: relative; }
+
+        /* If you want the small counts to align consistently with the card text, you can also
+           tighten line-height slightly: */
+        .overview-box .count { font-size: 28px; font-weight: 700; color: #34495e; margin: 0; }
+        .overview-box .count + .overview-small { margin-top: 6px; }
+    </style>
+</head>
+<body>
+
+<div class="main-content">
+    <div class="header">
+        <h1>Non-Compliance Dashboard</h1>
+    </div>
+
+    <div class="overview-box">
+        <div>
+            <h3>Total Emails Processed</h3>
+            <p>{{total_emails}}</p>
+        </div>
+        <div>
+            <!--<h3>Total Non-Compliant Emails : {{total_noncomplaint_emails}}</h3>
+            {% if secrecy_count != 0 %} <p class="overview-small"> Secrecy Violation Count : {{secrecy_count}} </p> {% endif %}
+            {% if Market_manipulation != 0 %} <p class="overview-small"> Market Manipulation / misconduct Violation count : {{Market_manipulation}} </p> {% endif %}
+            {% if Market_bribery != 0 %} <p class="overview-small"> Market Bribery Violation Count : {{secrecy_count}} </p> {% endif %}
+            {% if Change_in_communication != 0 %} <p class="overview-small"> Change in communication Violation Count : {{Change_in_communication}} </p> {% endif %}
+            {% if Complaints != 0 %} <p class="overview-small"> Complaints Count : {{Complaints}} </p> {% endif %}
+            {% if Employee_ethics != 0 %} <p class="overview-small"> Employee Ethics Violation Count : {{Employee_ethics}} </p> {% endif %}
+            -->
+            <div>
+                <div>
+            <h3>Total Non-Compliant Emails</h3>
+            <p>{{total_noncomplaint_emails}}</p>
+        </div>
+           <table border="1" cellpadding="12" cellspacing="0" style="border-collapse: collapse; width: 100%; border-color: #cbd5e1;">
+               <thead style="background-color: #f8fafc;">
+               <tr>
+                   <th colspan="3"><p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 15px;">Non Compliance Matrix </p></th>
+               </tr>
+               </thead>
+               <tbody>
+               <tr style="background-color: #ffffff;">
+                   <td> <p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;"> Category</p></td>
+                   <td> <p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;"> Priority</p></td>
+                   <td> <p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;"> Count</p></td>
+                 {% if secrecy_count != 0%}
+                 <tr style="background-color: #ffffff;">
+                   <td> <p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;"> Secrecy Violations</p></td>
+                   <td> <p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;"> 1</p></td>
+                   <td> <p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;"> {{ secrecy_count }}</p></td>
+                 </tr>
+                 {% endif %}
+
+                {% if Market_manipulation != 0%}
+                <tr style="background-color: #fbfbfe;">
+                  <td><p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;"> Market Manipulation / misconduct Violations </p></td>
+                   <td> <p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;"> 2</p></td>
+                    <td><p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;">{{ Market_manipulation }}</p></td>
+                </tr>
+                {% endif %}
+
+                {% if Market_bribery != 0%}
+                <tr style="background-color: #ffffff;">
+                  <td> <p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;"> Market Bribery Violations </p></td>
+                  <td> <p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;"> 3</p></td>
+                    <td><p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;">{{ Market_bribery }} </p></td>
+                </tr>
+                {% endif %}
+
+                {% if Change_in_communication != 0%}
+                <tr style="background-color: #fbfbfe;">
+                  <td><p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;">Change in communication Violations</p></td>
+                  <td> <p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;"> 4</p></td>
+                    <td><p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;">{{ Change_in_communication }}</p></td>
+                </tr>
+                {% endif %}
+
+            {% if Employee_ethics != 0%}
+            <tr style="background-color: #fbfbfe;">
+              <td><p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;">Employee Ethics Violations</p></td>
+                <td> <p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;"> 5</p></td>
+              <td><p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;">{{ Employee_ethics }}</p></td>
+            </tr>
+            {% endif %}
+
+                {% if Complaints != 0%}
+                <tr style="background-color: #ffffff;">
+                  <td><p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;">Complaints Violations</p></td>
+                  <td> <p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;"> 6</p></td>
+                    <td><p style="color: blue; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px;">{{ Complaints }}</p></td>
+                </tr>
+                {% endif %}
+        </tbody>
+        </table>
+        </div>
+        </div>
+        <div>
+            <h3>Total Compliant Emails</h3>
+            <p>{{total_complaint_emails}}</p>
+        </div>
+    </div>
+
+    <div class="category-chart">
+        <h1>Non-Compliance Report</h1>
+     {% if data['non_compliance'] %}
+        <h2>Non-Compliance Entries ({{ data['non_compliance']|length }})</h2>
+        {% for entry in data['non_compliance'] %}
+        <div class="entry">
+            <div class="category">Mail Subject: {{ entry.mail_subject }}</div>
+            <div class="category">From Address: {{ entry.from_address }}</div>
+            <div class="category">To Address: {{ entry.to_address }}</div>
+            <div class="category">Date: {{ entry.date }}</div>
+            <div>E-mail Body :  <br><br> {{ entry.body }}</div>
+            <br>
+            <div class="subsection">
+                <strong>Non-Compliance Categories:</strong> {{ entry.categories | join(', ') }}
+            </div>
+
+            <div class="subsection">
+                <strong>Non Compliance Lines:</strong>
+                <ul>
+                    <strong>Source Line:</strong>
+               {% for line in entry.non_complaince_lines.source_lines %}
+                     <div class="subsection">
+                    <li>
+                     <strong>   {{ line }}  </strong>
+                    </li>
+                     </div>
+                {% endfor %}
+                    <strong>Reason:</strong>
+                {% for reason in entry.non_complaince_lines.reasons  %}
+                    <div class="subsection">
+                    <li>
+                      <strong>   {{ reason }}  </strong>
+                    </li>
+                        </div>
+                {% endfor %}
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <strong>Justification:</strong>
+                <pre>{{ entry.justification }}</pre>
+            </div>
+
+            <div class="subsection">
+                <strong>Confidence Score:</strong>
+                <pre>{{ entry.confidence_score }}</pre>
+            </div>
+
+            <div class="subsection">
+                <strong>Non-Compliance Prioritization:</strong>
+                <ul>
+                {% for value in entry['categories'] %}
+                    <li> {{ value }} : {% if value == "Market bribery" %} 3
+                                       {% elif value == "Employee ethics" %} 6
+                                       {% elif value == "Secrecy Violations" %} 1
+                                       {% elif value == "Secrecy" %} 1
+                                       {% elif value == "Change in communication" %} 4
+                                       {% elif value == "Complaints Violations" %} 5
+                                       {% elif value == "Complaints" %} 5
+                                       {% elif value == "Market Manipulation / misconduct Violations" %} 2
+                                       {% elif value == "Market manipulation" %} 2
+                                       {% endif %} </li>
+                {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endfor %}
+   {% else %}
+        <p>No non compliance entries found.</p>
+      {% endif %}
+           <div class="category-chart" aria-label="Compliance Entries">
+      <h2 style="font-size:18px; color:#4b5563; text-align:left; margin: 0 0 12px;">
+        Compliance Entries ({{ data['compliance']|length }})
+      </h2>
+      {% if data['compliance'] %}
+        {% for entry in data['compliance'] %}
+          <div class="entry" style="margin-bottom:14px;">
+            <div class="category">Mail Subject: {{ entry.mail_subject }}</div>
+            <div class="category">From Address: {{ entry.from_address }}</div>
+            <div class="category">To Address: {{ entry.to_address }}</div>
+            <div class="category">Date: {{ entry.date }}</div>
+            <div>E-mail Body :  <br><br> {{ entry.body }}</div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p>No compliance entries found.</p>
+      {% endif %}
+    </div>
+
+         <button onclick="window.history.back()" style="flex: 1; padding: 6px; font-size: 16px; background-color: #5c6bc0; color: white; border: none; border-radius: 4px; cursor: pointer; transition: background-color 0.3s ease;">
+                   ⟵ Back
+                </button>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2025 Email Surveillance System</p>
+    </div>
+</div>
+
+</body>
+</html>

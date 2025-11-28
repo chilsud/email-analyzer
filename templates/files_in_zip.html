@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Files inside Zip</title>
+    <style>
+        :root {
+            --sidebar-width: 320px;
+            --bg: #f7f7f7;
+            --text: #333;
+            --header: #2c3e50;
+            --primary: #2980b9;
+            --card: #fff;
+            --border: #ddd;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        header {
+            padding: 16px 20px;
+            border-bottom: 2px solid var(--primary);
+            color: var(--text);
+            background: #fff;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 20px;
+            color: var(--header);
+            padding-bottom: 6px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: var(--sidebar-width) 1fr;
+            gap: 0;
+            height: calc(100vh - 64px); /* adjust if header height changes */
+        }
+
+        #fileList {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+            overflow-y: auto;
+            border-right: 1px solid var(--border);
+            background: #fff;
+        }
+
+        #fileList li {
+            padding: 12px 14px;
+            margin: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #fff;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        #fileList li.active, #fileList li:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        #contentWrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        #content {
+            /* Make content area start at the top and be scrollable within available space */
+            flex: 1 1 auto;
+            overflow-y: auto;
+            padding: 16px;
+            white-space: pre-wrap;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin: 12px;
+        }
+
+        /* Back button styling remains accessible and aligned with layout */
+        .backButton {
+            align-self: start;
+            margin: 8px 12px;
+            padding: 6px 12px;
+            font-size: 16px;
+            background-color: #5c6bc0;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* Ensure the page header does not overlap content on very small screens */
+        @media (max-width: 800px) {
+            .layout {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            #fileList {
+                display: flex;
+                overflow-x: auto;
+                overflow-y: hidden;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+            #fileList li {
+                margin: 8px;
+            }
+            #content {
+                margin: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Files inside uploaded zip:</h1>
+    </header>
+
+    <div class="layout">
+        <ul id="fileList">
+            {% for f in files %}
+                <li data-filename="{{ f }}" class="{% if f == selected_file %}active{% endif %}">{{ f }}</li>
+            {% endfor %}
+        </ul>
+
+        <div id="contentWrapper">
+            <button onclick="window.history.back()" class="backButton" style="flex: none;">
+               ⟵ Back
+            </button>
+            <div id="content">{{ file_contents[selected_file] if selected_file else "No file selected" }}</div>
+        </div>
+    </div>
+
+    <script>
+        const fileContents = {{ file_contents | tojson | safe }};
+        const fileList = document.getElementById('fileList');
+        const contentDiv = document.getElementById('content');
+
+        function clearActive() {
+            const items = fileList.querySelectorAll('li');
+            items.forEach(item => item.classList.remove('active'));
+        }
+
+        fileList.addEventListener('click', (e) => {
+            if (e.target && e.target.nodeName === 'LI') {
+                clearActive();
+                e.target.classList.add('active');
+                const filename = e.target.getAttribute('data-filename');
+                contentDiv.textContent = fileContents[filename] || "[No content]";
+                // Reset scroll to top for a better top-aligned view
+                contentDiv.scrollTop = 0;
+            }
+        });
+    </script>
+</body>
+</html>

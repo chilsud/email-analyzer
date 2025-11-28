@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload ZIP File</title>
+    <style>
+  #loadingOverlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.5);
+    color: white;
+    font-size: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+
+    /* Hidden by default */
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0s linear 0.3s; /* optional, delays hiding */
+  }
+
+  body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(120deg, #89f7fe 0%, #66a6ff 100%);
+            color: #333;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+  #loadingOverlay.active {
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+</style>
+
+</head>
+<body style="font-family: Arial, sans-serif; background-color: #f4f4f9; color: #333; margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; height: 100vh;">
+
+
+    <div style="background-color: #fff; padding: 40px 50px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); width: 100%; max-width: 500px;">
+        <h1 style="text-align: center; color: #3498db; font-size: 24px; margin-bottom: 20px;">Upload an Email ZIP File</h1>
+        <form id="myForm" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 20px;">
+    <input type="file" name="file" id="file" accept=".zip" required style="padding: 10px; font-size: 16px; border: 2px solid #ddd; border-radius: 4px; outline: none; cursor: pointer;">
+
+    <div style="display: flex; gap: 10px;">
+        <button type="submit" formaction="/fileupload" style="flex: 1; padding: 6px; font-size: 16px; background-color: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; transition: background-color 0.3s ease;">Show Emails</button>
+        <button type="submit" id="analyzeButton" formaction="/dashboard" style="flex: 1; padding: 6px; font-size: 16px; background-color: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; transition: background-color 0.3s ease;">Analyze Emails</button>
+    </div>
+  </form>
+    </div>
+
+   <!-- Loading overlay-->
+    <div id="loadingOverlay" style="
+        position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+        background: rgba(0,0,0,0.5);
+        color: white; font-size: 24px;
+        display: flex; justify-content: center; align-items: center;
+        z-index: 9999;
+    ">
+        GEN AI agent is working... please wait...
+    </div>
+
+    <script>
+
+
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        function showLoading() {
+            loadingOverlay.classList.add('active');
+        }
+        function hideLoading() {
+            loadingOverlay.classList.remove('active');
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+        const analyzeButton = document.getElementById('analyzeButton');
+        const form = document.getElementById("myForm");
+
+       // analyzeButton.addEventListener('click', () => {
+            // Show loading overlay before submitting
+           // loadingOverlay.style.display = 'flex';
+        //});
+        analyzeButton.addEventListener('click', async function(event) {
+            event.preventDefault();
+            showLoading();
+            loadingOverlay.style.display = 'flex';  // show loading overlay
+            await sleep(2000);  // wait 2 seconds
+            form.action = event.target.formAction;
+            if (event.target.formMethod) {
+                form.method = event.target.formMethod;
+             }
+            form.submit();
+
+        });
+
+        // Optional: Hide overlay if form submission gets canceled or error occurs (not common)
+        uploadForm.addEventListener('submit', (e) => {
+            // The overlay will remain visible while request is processed and page reloads
+        });
+    </script>
+
+</body>
+</html>
+
